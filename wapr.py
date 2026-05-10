@@ -78,6 +78,7 @@ def mk_u32(val):
 def web_post(url, body):
 	req = requests.post(serv + url, data=body)
 	if req.status_code < 200 or req.status_code >= 300:
+		print("request failed (" + str(req.status_code) + "): " + str(req.content))
 		raise "request failed"
 
 	return req.content
@@ -132,14 +133,16 @@ while i < len(sys.argv):
 		if i == len(sys.argv):
 			raise "missing configuration"
 
-		with open(sys.argv[i], "rb") as file:
+		split = sys.argv[i].split(":", 1)
+
+		with open(split[1], "rb") as file:
 			data = file.read()
 			obj = json.loads(data)
 			if "fs" in obj:
 				iter(obj["fs"], deploy)
 
 			data = json.dumps(obj).encode("utf-8")
-			name = b"dev.@marc/hello"
+			name = split[0].encode("utf-8")
 			deploy.append(b"c" + bytes([len(name)]) + name + mk_u32(len(data)) + data)
 
 		i += 1
@@ -154,12 +157,12 @@ if pw is None:
 
 tok = None
 try:
-	#raise "stub"
+	raise "stub"
 	# we'll add this back in later
-	with open(os.environ["HOME"] + "/.cache/wapr.token", "rb") as file:
-		tok = bytes.fromhex(file.read())
-		if len(tok) != 16:
-			raise "invalid token"
+	#with open(os.environ["HOME"] + "/.cache/wapr.token", "rb") as file:
+	#	tok = bytes.fromhex(file.read())
+	#	if len(tok) != 16:
+	#		raise "invalid token"
 except:
 	tok = wapr_tok(user, pw)
 	with open(os.environ["HOME"] + "/.cache/wapr.token", "w") as file:
